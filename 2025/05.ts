@@ -21,29 +21,37 @@ export const puzzle = async () => {
     }
   }
 
-  for (let i = 0; i < database.length; i++) {
+  let i = 0;
+
+  while (i < database.length) {
     const record: number[] = database[i]!;
 
-    let range = record[1]! - record[0]!;
+    let range = record[1]! - record[0]! + 1;
 
     // Check all previous ranges.
     for (let j = 0; j < i; j++) {
       const previousRecord: number[] = database[j]!;
 
-      if (record[0]! < previousRecord[1]! && record[1]! > previousRecord[1]!) {
+      if (
+        record[0]! <= previousRecord[1]! &&
+        record[1]! >= previousRecord[1]!
+      ) {
         // Overlap on start
-        range -= previousRecord[1]! - record[0]! - 1;
+        range -= previousRecord[1]! - record[0]! + 1;
 
-        console.log("start", record.join("-"), previousRecord.join("-"));
+        if (record[0]! < previousRecord[0]!) {
+          database.push([record[0]!, previousRecord[0]! - 1]);
+        }
 
         record[0] = database[i]![0] = previousRecord[1]! + 1;
       }
 
       // Overlap on end
-      if (record[1]! > previousRecord[0]! && record[0]! < previousRecord[0]!) {
-        range -= record[1]! - previousRecord[0]! - 1;
-
-        console.log("end", record.join("-"), previousRecord.join("-"));
+      if (
+        record[1]! >= previousRecord[0]! &&
+        record[0]! <= previousRecord[0]!
+      ) {
+        range -= record[1]! - previousRecord[0]! + 1;
 
         record[1] = database[i]![1] = previousRecord[0]! - 1;
       }
@@ -61,10 +69,12 @@ export const puzzle = async () => {
     }
 
     puzzleTwo += Math.max(0, range);
+
+    i++;
   }
 
   console.log("puzzleOne", puzzleOne);
-  console.log("puzzleTwo (invalid)", puzzleTwo);
+  console.log("puzzleTwo", puzzleTwo);
 };
 
 if (require.main === module) {
